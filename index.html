@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>NexaMind Chatbot 🤖</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f2f2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            min-height: 100vh;
+            margin: 0;
+        }
+        h1 {
+            color: #333;
+        }
+        #chatContainer {
+            width: 400px;
+            max-width: 90%;
+            background-color: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            max-height: 500px;
+        }
+        .message {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 10px;
+            width: fit-content;
+            max-width: 80%;
+        }
+        .user {
+            background-color: #007bff;
+            color: #fff;
+            margin-left: auto;
+        }
+        .bot {
+            background-color: #e0e0e0;
+            color: #000;
+            margin-right: auto;
+        }
+        #inputContainer {
+            margin-top: 10px;
+            display: flex;
+            width: 400px;
+            max-width: 90%;
+        }
+        #userInput {
+            flex: 1;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+        }
+        #sendBtn {
+            padding: 10px 20px;
+            margin-left: 5px;
+            border: none;
+            border-radius: 5px;
+            background-color: #007bff;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        #sendBtn:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <h1>NexaMind 🤖</h1>
+
+    <div id="chatContainer"></div>
+
+    <div id="inputContainer">
+        <input id="userInput" type="text" placeholder="Type your message...">
+        <button id="sendBtn" onclick="sendMessage()">Send</button>
+    </div>
+
+    <script>
+        const chatContainer = document.getElementById("chatContainer");
+        const userInput = document.getElementById("userInput");
+
+        async function sendMessage() {
+            const msg = userInput.value.trim();
+            if (!msg) return;
+
+            // Display user message
+            const userMsgDiv = document.createElement("div");
+            userMsgDiv.className = "message user";
+            userMsgDiv.textContent = msg;
+            chatContainer.appendChild(userMsgDiv);
+
+            userInput.value = "";
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+
+            // Send message to Flask backend
+            try {
+                const res = await fetch("/chat", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({message: msg})
+                });
+                const data = await res.json();
+
+                // Display bot reply
+                const botMsgDiv = document.createElement("div");
+                botMsgDiv.className = "message bot";
+                botMsgDiv.textContent = data.reply;
+                chatContainer.appendChild(botMsgDiv);
+
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            } catch (err) {
+                console.error(err);
+                const errorDiv = document.createElement("div");
+                errorDiv.className = "message bot";
+                errorDiv.textContent = "Error: Could not connect to server.";
+                chatContainer.appendChild(errorDiv);
+            }
+        }
+
+        // Allow pressing Enter to send message
+        userInput.addEventListener("keydown", function(event) {
+            if (event.key === "Enter") {
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>
